@@ -84,6 +84,18 @@ def main():
     if EXAMPLES is None:
         raise NotImplementedError(
             "TODO①: EXAMPLES を組み立ててください (このファイルのコメントと README のヒント参照)"
+         {
+        "inputs": {"question": CASE1_QUESTION},
+        "outputs": {"answer": CASE1_ANSWER},
+    },
+    {
+        "inputs": {"question": CASE2_QUESTION},
+        "outputs": {"answer": CASE2_ANSWER},
+    },
+    {
+        "inputs": {"question": CASE3_QUESTION},
+        "outputs": {"answer": CASE3_ANSWER},
+    },
         )
 
     client = Client()
