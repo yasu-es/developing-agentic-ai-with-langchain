@@ -42,7 +42,7 @@ DATASET_NAME = "helpdesk-agent-evals"
 # 採点役 (judge) のモデル。被評価エージェント (helpdesk_agent.MODEL) とは別のモデルを
 # 充てるのが定石です——「書いた本人に採点させない」(教科書 7-2)。
 # 研修実施時に最新のモデル名を確認し、適宜差し替えてください。
-JUDGE_MODEL = "openai:o3-mini"
+JUDGE_MODEL = "openai:gpt-6.3-astra"
 
 
 # ======================================================================
