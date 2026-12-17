@@ -112,6 +112,11 @@ async def main():
     client = MultiServerMCPClient(
         {
             # TODO①: ここにサーバー "knowledge" の接続設定 (transport / command / args) を書く
+          "knowledge": {
+                "transport": "stdio",
+                "command": "python",
+                "args": [KNOWLEDGE_SERVER_PATH],
+            },
         }
     )
 
@@ -122,12 +127,11 @@ async def main():
     #     ※ await はすでに書いてあります。あなたが書くのは await の右側
     #        ——「ツールを取得するメソッド呼び出し」——だけです。
     #     ヒント: クライアントの get_tools() メソッドを呼びます (全サーバーのツールを一括取得)。
-    mcp_tools = await ___  # TODO②-(1): client からツールを取得するメソッド呼び出しに置き換える
+     mcp_tools = await client.get_tools()
 
-    # (2) MCP から借りたツールと、手元の自作ツール (get_system_status) を結合します。
-    #     どちらも LangChain の Tool オブジェクトなので、Python のリスト結合で混在できます。
-    #     ヒント: mcp_tools + [get_system_status] のように、リスト同士を足し算します。
-    tools = ___  # TODO②-(2): mcp_tools と [get_system_status] を結合したリストに置き換える
+    # MCP から借りたツールと、手元の自作ツール (get_system_status) を結合する。
+    # どちらも LangChain の Tool オブジェクトなので、Python のリスト結合で混在できる。
+    tools = mcp_tools + [get_system_status]
 
     # ------------------------------------------------------------------
     # ここから下は【配布済み・編集不要】。TODO①② が正しく埋まれば動きます。
