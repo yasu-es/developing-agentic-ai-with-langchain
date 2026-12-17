@@ -79,6 +79,9 @@ def build_agent():
         interrupt_on={
             # TODO①: ここに create_ticket / reset_password / get_system_status の
             #         承認ポリシーを書く
+            "create_ticket" : {"allowed_decisions": ["approve", "edit", "reject"]},
+            "reset_password": {"allowed_decisions": ["approve", "reject"]},
+            "get_system_status" : False,
         },
     )
 
@@ -100,6 +103,7 @@ def build_agent():
         # (第4章の checkpointer の復習)。学習用は InMemorySaver で十分です。
         # ヒント: create_agent の引数に checkpointer=InMemorySaver() を足します。
         # TODO②: ここに checkpointer=... を追加する
+      checkpointer = InMemorySaver(),
     )
     return agent
 
@@ -138,8 +142,8 @@ def print_interrupt(result) -> bool:
     #      (引数のキーは "args" です。"arguments" ではありません)
     #
     # 下の 2 行 (interrupt と payload) を完成させ、ループで中身を表示してください。
-    interrupt = ___  # TODO③: result.interrupts の先頭を取り出す
-    payload = ___    # TODO③: interrupt の .value (action_requests / review_configs を持つ dict)
+    interrupt = result.interrupts[0]  # TODO③: result.interrupts の先頭を取り出す
+    payload = interrupt.value    # TODO③: interrupt の .value (action_requests / review_configs を持つ dict)
 
     for req in payload["action_requests"]:
         print(f"  ツール名 : {req['name']}")
@@ -181,7 +185,11 @@ def run_approve_flow(agent):
     # ヒント: agent.invoke(Command(resume={"decisions": [{"type": "approve"}]}),
     #                       config=config, version="v2")
     print("\n→ オペレーターが approve を選択。Command(resume=...) で再開します。")
-    final = ___  # TODO④-A: Command(resume=...) で approve して再開する invoke に置き換える
+    final = agent.invoke(
+        Command(resume={"decisions": [{"type": "approve"}]}),
+        config=config,
+        version="v2",
+    )  # TODO④-A: Command(resume=...) で approve して再開する invoke に置き換える
 
     print("\n[最終回答]")
     # version="v2" の戻り値は GraphOutput。状態は .value から取り出します。
@@ -222,7 +230,13 @@ def run_reject_flow(agent):
     #
     # ヒント: Command(resume={"decisions": [{"type": "reject", "message": "<理由>"}]})
     print("\n→ オペレーターが reject を選択。理由付きで再開します。")
-    final = ___  # TODO④-B: Command(resume=...) で reject (message 付き) して再開する invoke に置き換える
+    final = agent.invoke(
+        Command(resume={"decisions": [{"type": "reject", "message": 
+                "本人確認が未完了のため、このパスワードリセットは実行できません。"
+                "社内ポータルの『パスワード再設定』から本人手続きを案内してください。"}]}),
+        config=config,
+        version="v2",
+    )  # TODO④-B: Command(resume=...) で reject (message 付き) して再開する invoke に置き換える
 
     print("\n[最終回答]")
     # version="v2" の戻り値は GraphOutput。状態は .value から取り出します。
